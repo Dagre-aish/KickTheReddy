@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Ragdoll Sandbox</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-layout">
+      <div class="game-stage">
+        <header class="hud-top">
+          <div class="stat-group">
+            <div class="stat-pill">
+              <span class="stat-label">SCORE</span>
+              <span id="score-val" class="stat-value">0</span>
+            </div>
+            <div class="stat-pill coin-pill">
+              <span class="stat-label">COINS</span>
+              <span id="coins-val" class="stat-value">🪙 0</span>
+            </div>
+            <div class="stat-pill combo-pill" id="combo-pill">
+              <span class="stat-label">COMBO</span>
+              <span id="combo-val" class="stat-value">x1</span>
+            </div>
+            <div class="ko-meter-wrap" title="Knock-Out Meter">
+              <div class="ko-meter-head">
+                <span class="stat-label">K.O. METER</span>
+                <span id="ko-count" class="ko-count">0 KOs</span>
+              </div>
+              <div class="ko-bar-bg">
+                <div id="ko-bar-fill" class="ko-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-group">
+            <button id="btn-theme" class="icon-btn" type="button" title="Switch Stage Theme">
+              📦 Box
+            </button>
+            <label class="icon-btn upload-btn" title="Upload your character PNG">
+              <input id="char-upload" type="file" accept="image/png,image/webp,image/jpeg" hidden />
+              <span>🎨 Skin</span>
+            </label>
+            <button id="btn-achievements" class="icon-btn" type="button" title="Achievements">
+              🎖️
+            </button>
+            <button id="btn-leaderboard" class="icon-btn" type="button" title="Subreddit Leaderboard">
+              🏆
+            </button>
+            <button id="btn-about" class="icon-btn" type="button" title="About This Game">
+              ℹ️ About
+            </button>
+            <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+              🔊
+            </button>
+          </div>
+        </header>
+
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+        <canvas id="arena"></canvas>
+
+        <nav id="toolbar" class="toolbar" aria-label="Sandbox tools"></nav>
+      </div>
+
+      <aside id="about-panel" class="about-panel" aria-label="About Kick the Reddy">
+        <div class="about-header">
+          <div>
+            <h2>📦 Kick the Reddy</h2>
+            <p class="about-tagline">2.5D Reddit Ragdoll Physics Sandbox</p>
+          </div>
+          <button id="btn-close-about" class="close-btn" type="button" aria-label="Close About">✕</button>
+        </div>
+
+        <div class="about-body">
+          <section class="about-section">
+            <h3>How to Play</h3>
+            <p>
+              Grab, fling, slap, and blast the burlap Snoo doll inside the box. Every hit builds your
+              <strong>Combo</strong>, earns <strong>🪙 Coins</strong>, and fills the <strong>K.O. Meter</strong>
+              for bonus coin showers.
+            </p>
+          </section>
+
+          <section class="about-section">
+            <h3>Tools &amp; Unlocks</h3>
+            <ul>
+              <li><strong>🖐️ Grab:</strong> Drag and throw any limb</li>
+              <li><strong>💥 Slap:</strong> Instant knockback punch</li>
+              <li><strong>🔫 Blaster:</strong> Hold to rapid-fire bolts</li>
+              <li><strong>💣 Bomb:</strong> Timed radial explosion</li>
+              <li><strong>🪨 Anvil (50🪙):</strong> Drop 1000t metal weight</li>
+              <li><strong>⚡ Zap (100🪙):</strong> High-voltage lightning</li>
+              <li><strong>🔥 Flame (150🪙):</strong> Hold for fire stream</li>
+              <li><strong>❄️ Freeze (200🪙):</strong> Encase doll in ice</li>
+              <li><strong>🌪️ Tornado (250🪙):</strong> Swirling vortex</li>
+              <li><strong>☢️ Nuke (400🪙):</strong> Massive blast &amp; instant K.O.</li>
+            </ul>
+          </section>
+
+          <section class="about-section">
+            <h3>Extras</h3>
+            <ul>
+              <li><strong>📦 Stage Button:</strong> Switch between Box, Dark, Dojo, and Low-G Space</li>
+              <li><strong>🎨 Skin:</strong> Upload your own PNG character</li>
+              <li><strong>🏆 Board:</strong> Compete on the subreddit leaderboard</li>
+            </ul>
+          </section>
+
+          <section class="about-section about-credits">
+            <h3>Credits</h3>
+            <p>Built for Reddit Devvit Web with Matter.js. Sound effects by Kenney (CC0 1.0).</p>
+          </section>
+        </div>
+      </aside>
+
+      <dialog id="leaderboard-dialog" class="modal">
+        <div class="modal-header">
+          <h2>🏆 Subreddit Leaderboard</h2>
+          <button id="btn-close-modal" class="close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <p class="modal-sub">Playing as <strong id="player-name">Redditor</strong></p>
+        <ol id="leaderboard-list" class="leaderboard-list"></ol>
+        <div class="modal-footer">
+          <button id="btn-submit-score" class="primary-btn" type="button">Save My Best Score</button>
+        </div>
+      </dialog>
+
+      <dialog id="achievements-dialog" class="modal">
+        <div class="modal-header">
+          <h2>🎖️ Achievements</h2>
+          <button id="btn-close-ach" class="close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <p class="modal-sub">Earn bonus Coins by trying every tool!</p>
+        <ul id="achievements-list" class="achievements-list"></ul>
+      </dialog>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

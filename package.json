@@ -1,0 +1,29 @@
+{
+  "name": "kickthereddy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:client": "vite",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "vite build",
+    "build:server": "esbuild src/server/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/server/index.cjs",
+    "typecheck": "tsc --noEmit",
+    "playtest": "devvit playtest"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.7",
+    "@types/three": "^0.187.0",
+    "express": "^4.21.2",
+    "matter-js": "^0.20.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/matter-js": "^0.20.2",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11"
+  },
+  "license": "BSD-3-Clause"
+}
